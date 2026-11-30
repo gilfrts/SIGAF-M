@@ -1,1 +1,7 @@
-package br.com.sigafm.exception; public class RecursoNaoEncontradoException extends RuntimeException { public RecursoNaoEncontradoException(String mensagem) { super(mensagem); } }
+package br.com.sigafm.exception;
+
+public class RecursoNaoEncontradoException extends RuntimeException {
+    public RecursoNaoEncontradoException(String mensagem) {
+        super(mensagem);
+    }
+}

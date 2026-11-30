@@ -1,6 +1,7 @@
 package br.com.sigafm.dto.viagem;
 
 import jakarta.validation.constraints.*;
+
 import java.time.LocalDateTime;
 
 public record CriarSolicitacaoViagemRequest(
@@ -9,4 +10,5 @@ public record CriarSolicitacaoViagemRequest(
         @NotNull LocalDateTime dataHoraPrevistaRetorno,
         @NotBlank String destino,
         @NotBlank String finalidade,
-        @NotNull @Positive Integer quantidadePassageiros) {}
+        @NotNull @Positive Integer quantidadePassageiros) {
+}

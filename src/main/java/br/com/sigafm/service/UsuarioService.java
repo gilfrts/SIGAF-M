@@ -51,7 +51,8 @@ public class UsuarioService {
         usuario.alterarNomeUsuario(request.nomeUsuario());
         usuario.alterarSenhaHash(passwordEncoder.encode(request.senha()));
         usuario.alterarPerfil(request.perfil());
-        if (Boolean.FALSE.equals(request.ativo())) usuario.desativar(); else usuario.ativar();
+        if (Boolean.FALSE.equals(request.ativo())) usuario.desativar();
+        else usuario.ativar();
         return toResponse(repository.save(usuario));
     }
 

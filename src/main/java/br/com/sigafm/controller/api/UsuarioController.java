@@ -16,16 +16,34 @@ import java.util.List;
 public class UsuarioController {
     private final UsuarioService service;
 
-    public UsuarioController(UsuarioService service) { this.service = service; }
+    public UsuarioController(UsuarioService service) {
+        this.service = service;
+    }
 
-    @GetMapping public List<UsuarioResponse> listar() { return service.listar(); }
-    @GetMapping("/{id}") public UsuarioResponse buscar(@PathVariable Long id) { return service.buscar(id); }
-    @PostMapping @ResponseStatus(HttpStatus.CREATED)
-    public UsuarioResponse criar(@Valid @RequestBody UsuarioRequest request) { return service.criar(request); }
+    @GetMapping
+    public List<UsuarioResponse> listar() {
+        return service.listar();
+    }
+
+    @GetMapping("/{id}")
+    public UsuarioResponse buscar(@PathVariable Long id) {
+        return service.buscar(id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public UsuarioResponse criar(@Valid @RequestBody UsuarioRequest request) {
+        return service.criar(request);
+    }
+
     @PutMapping("/{id}")
     public UsuarioResponse atualizar(@PathVariable Long id, @Valid @RequestBody UsuarioRequest request) {
         return service.atualizar(id, request);
     }
-    @DeleteMapping("/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void desativar(@PathVariable Long id) { service.desativar(id); }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void desativar(@PathVariable Long id) {
+        service.desativar(id);
+    }
 }

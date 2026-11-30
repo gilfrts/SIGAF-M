@@ -10,4 +10,5 @@ public record UsuarioRequest(
         @NotBlank @Size(min = 8, max = 100) String senha,
         @NotNull EnumPerfil perfil,
         Boolean ativo
-) {}
+) {
+}
