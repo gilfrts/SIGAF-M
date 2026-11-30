@@ -1,0 +1,234 @@
+@startuml sigaf-m-classes-v3
+title SIGAF-M — Diagrama de Classes de Domínio
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam nodesep 40
+skinparam ranksep 55
+skinparam ArrowColor #444444
+skinparam ClassBorderColor #444444
+skinparam ClassBackgroundColor #FFFFFF
+skinparam NoteBackgroundColor #FFF8DC
+hide empty members
+
+interface CalculavelCusto {
+  +calcularCustoTotal(): BigDecimal
+}
+
+abstract class Veiculo {
+  -id: Long
+  -placa: String
+  -modelo: String
+  -marca: String
+  -anoFabricacao: Integer
+  -quilometragemAtual: BigDecimal
+  -disponivel: Boolean
+  -emManutencao: Boolean
+  +{abstract} calcularCustoManutencaoPreventiva(): BigDecimal
+  +{abstract} validarCompatibilidadeCNH(categoriaCNH: String): boolean
+  +atualizarQuilometragem(novaQuilometragem: BigDecimal): void
+  +liberar(): void
+  +bloquear(): void
+}
+
+class Caminhao {
+  -capacidadeCargaToneladas: BigDecimal
+  -quantidadeEixos: Integer
+  +calcularCustoManutencaoPreventiva(): BigDecimal
+  +validarCompatibilidadeCNH(categoriaCNH: String): boolean
+}
+
+class Ambulancia {
+  -possuiUTIMovel: Boolean
+  -registroSanitario: String
+  +calcularCustoManutencaoPreventiva(): BigDecimal
+  +validarCompatibilidadeCNH(categoriaCNH: String): boolean
+}
+
+class CarroPasseio {
+  -capacidadePassageiros: Integer
+  -volumePortaMalas: BigDecimal
+  +calcularCustoManutencaoPreventiva(): BigDecimal
+  +validarCompatibilidadeCNH(categoriaCNH: String): boolean
+}
+
+class Secretaria {
+  -id: Long
+  -nome: String
+  -sigla: String
+  -centroCusto: String
+}
+
+class Motorista {
+  -id: Long
+  -cpf: String
+  -nome: String
+  -numeroCNH: String
+  -categoriaCNH: String
+  -dataValidadeCNH: LocalDate
+  -pontuacaoCNH: Integer
+  -ocupado: Boolean
+  +verificarValidadeCNH(): boolean
+  +isAptoParaDirigir(): boolean
+  +adicionarPontos(pontos: Integer): void
+  +ocupar(): void
+  +liberar(): void
+}
+
+class SolicitacaoViagem {
+  -id: Long
+  -dataSolicitacao: LocalDateTime
+  -dataHoraPrevistaSaida: LocalDateTime
+  -dataHoraPrevistaRetorno: LocalDateTime
+  -destino: String
+  -finalidade: String
+  -quantidadePassageiros: Integer
+  -status: EnumStatusSolicitacao
+  +aprovar(): void
+  +rejeitar(): void
+  +cancelar(): void
+  +alocarRecursos(veiculo: Veiculo, motorista: Motorista): void
+  +iniciarViagem(): RegistroViagem
+}
+
+class RegistroViagem {
+  -id: Long
+  -dataHoraSaidaReal: LocalDateTime
+  -dataHoraRetornoReal: LocalDateTime
+  -quilometragemSaida: BigDecimal
+  -quilometragemRetorno: BigDecimal
+  -observacoesDanos: String
+  +calcularDistanciaPercorrida(): BigDecimal
+  +finalizarViagem(quilometragemRetorno: BigDecimal): void
+}
+
+class Abastecimento {
+  -id: Long
+  -nomePosto: String
+  -dataHora: LocalDateTime
+  -quantidadeLitros: BigDecimal
+  -valorTotal: BigDecimal
+  -quilometragem: BigDecimal
+  +calcularPrecoPorLitro(): BigDecimal
+  +calcularConsumoMedio(quilometragemAnterior: BigDecimal): BigDecimal
+  +calcularCustoTotal(): BigDecimal
+}
+
+class OrdemServico {
+  -id: Long
+  -descricaoProblema: String
+  -nomeResponsavel: String
+  -valorMaoDeObra: BigDecimal
+  -dataAbertura: LocalDateTime
+  -dataConclusao: LocalDateTime
+  -estado: EnumEstadoOS
+  -avancarEstado(novoEstado: EnumEstadoOS): void
+  +cancelar(): void
+  +adicionarPeca(peca: Peca, quantidade: Integer): void
+  +calcularCustoTotal(): BigDecimal
+  +concluir(): void
+}
+
+class ItemPecaOS {
+  -id: Long
+  -quantidade: Integer
+  -valorUnitario: BigDecimal
+  +calcularSubtotal(): BigDecimal
+}
+
+class Peca {
+  -id: Long
+  -codigo: String
+  -descricao: String
+  -valorUnitario: BigDecimal
+  -quantidadeEstoque: Integer
+  +diminuirEstoque(quantidade: Integer): void
+  +aumentarEstoque(quantidade: Integer): void
+}
+
+class Usuario {
+  -id: Long
+  -nomeUsuario: String
+  -senhaHash: String
+  -perfil: EnumPerfil
+  -ativo: Boolean
+  +ativar(): void
+  +desativar(): void
+  +alterarPerfil(novoPerfil: EnumPerfil): void
+}
+
+enum EnumStatusSolicitacao {
+  PENDENTE
+  APROVADA
+  REJEITADA
+  CANCELADA
+  EM_ANDAMENTO
+  CONCLUIDA
+}
+
+enum EnumEstadoOS {
+  CRIADA
+  EM_DIAGNOSTICO
+  AGUARDANDO_PECAS
+  EM_EXECUCAO
+  CONCLUIDA
+  CANCELADA
+}
+
+enum EnumPerfil {
+  ADMIN
+  OPERADOR
+}
+
+Veiculo <|-- Caminhao
+Veiculo <|-- Ambulancia
+Veiculo <|-- CarroPasseio
+CalculavelCusto <|.. OrdemServico
+CalculavelCusto <|.. Abastecimento
+Secretaria "1" -- "0..*" SolicitacaoViagem : possui >
+SolicitacaoViagem "0..*" --> "0..1" Veiculo : veículo alocado
+SolicitacaoViagem "0..*" --> "0..1" Motorista : motorista alocado
+SolicitacaoViagem "1" -- "0..1" RegistroViagem : gera >
+Veiculo "1" -- "0..*" Abastecimento : possui >
+Motorista "1" -- "0..*" Abastecimento : realiza >
+Veiculo "1" -- "0..*" OrdemServico : possui >
+OrdemServico "1" *-- "0..*" ItemPecaOS : é composta por >
+ItemPecaOS "0..*" --> "1" Peca : referencia >
+SolicitacaoViagem ..> EnumStatusSolicitacao
+OrdemServico ..> EnumEstadoOS
+Usuario ..> EnumPerfil
+
+note bottom of Veiculo
+  A quilometragem não pode diminuir.
+  Veículo em manutenção não pode ser alocado.
+  disponivel = true e emManutencao = true é inválido.
+  A disponibilidade efetiva também considera
+  agendamentos e ordens de serviço abertas.
+end note
+note bottom of SolicitacaoViagem
+  A alocação depende da disponibilidade do veículo
+  e do motorista, sem conflitos de agendamento.
+  iniciarViagem() exige status APROVADA e
+  veículo e motorista alocados.
+end note
+note bottom of OrdemServico
+  avancarEstado() (privado) valida as transições.
+  CONCLUIDA e CANCELADA são estados finais.
+  concluir() e cancelar() delegam a avancarEstado().
+end note
+note bottom of ItemPecaOS
+  valorUnitario = preço histórico da peça
+  no momento da inclusão na OS.
+end note
+note bottom of Abastecimento
+  O consumo médio depende do abastecimento anterior
+  do mesmo veículo: o Service fornece
+  a quilometragemAnterior.
+end note
+
+Caminhao -[hidden]right- Ambulancia
+Ambulancia -[hidden]right- CarroPasseio
+Usuario -[hidden]down- EnumPerfil
+@enduml
