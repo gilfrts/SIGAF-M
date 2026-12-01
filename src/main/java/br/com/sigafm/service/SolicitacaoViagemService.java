@@ -121,7 +121,6 @@ public class SolicitacaoViagemService {
         veiculos.save(v);
         motoristas.save(m);
         solicitacoes.save(s);
-        registros.save(registro);
         return registro;
     }
 
