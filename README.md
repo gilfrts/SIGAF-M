@@ -2,6 +2,15 @@
 
 Aplicação acadêmica em Java 21 e Spring Boot 3.4.5, com backend REST e interface web integrada em Thymeleaf, CSS e JavaScript.
 
+## Integrantes
+
+- Gilberto Gabriel Constantino de Freitas — 20250029621
+- Gabriel Medeiros do Nascimento — 20220037337
+
+## Repositório
+
+https://github.com/gilfrts/SIGAF-M
+
 ## Requisitos
 - Java 21
 - Maven 3.9 ou superior
