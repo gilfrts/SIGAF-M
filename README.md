@@ -42,8 +42,6 @@ Os testes cobrem polimorfismo, estados de ordem de serviço, alocação/conflito
 - Registro de abastecimento, cálculo de km/l usando o abastecimento anterior do mesmo veículo e consulta do preço por litro.
 - Consulta do custo de manutenção preventiva por subtipo de veículo e do custo total de cada ordem de serviço.
 
-Consulte `docs/OPERACOES_IMPLEMENTADAS.md` para o resumo das operações e decisões de negócio.
-
 ## Situações de risco identificadas
 
 | Situação | Problema | Impacto | Mitigação no sistema |
