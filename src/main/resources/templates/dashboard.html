@@ -1,23 +1,40 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIGAF-M - Painel</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="_csrf" th:content="${_csrf.token}"><meta name="_csrf_header" th:content="${_csrf.headerName}"><meta name="_admin" th:content="${admin}"><meta name="_user" th:content="${usuario}">
+<title>SIGAF-M | Gestão de Frota</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
-
-<h1>SIGAF-M</h1>
-<h2>Painel principal</h2>
-
-<p>Bem-vindo ao Sistema Integrado de Gestão de Frota e Manutenção Municipal!</p>
-
-<p>Você está autenticado no sistema.</p>
-
-<form th:action="@{/logout}" method="post">
-    <button type="submit">Sair do sistema</button>
-</form>
-
-</body>
-</html>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="brand-mark">S</div><div><strong>SIGAF-M</strong><small>Gestão municipal</small></div></div>
+  <div class="nav-label">VISÃO GERAL</div>
+  <button class="nav-item active" data-page="inicio"><span>▦</span> Painel geral</button>
+  <div class="nav-label">OPERAÇÃO</div>
+  <button class="nav-item" data-page="veiculos"><span>▰</span> Veículos</button>
+  <button class="nav-item" data-page="motoristas"><span>♙</span> Motoristas</button>
+  <button class="nav-item" data-page="secretarias"><span>▤</span> Secretarias</button>
+  <button class="nav-item" data-page="solicitacoes"><span>⇄</span> Viagens</button>
+  <div class="nav-label">MANUTENÇÃO</div>
+  <button class="nav-item" data-page="ordens"><span>⚙</span> Ordens de serviço</button>
+  <button class="nav-item" data-page="pecas"><span>◈</span> Estoque de peças</button>
+  <button class="nav-item" data-page="abastecimentos"><span>⛽</span> Abastecimentos</button>
+  <div class="nav-label admin-only">ADMINISTRAÇÃO</div>
+  <button class="nav-item admin-only" data-page="usuarios"><span>♧</span> Usuários</button>
+  <div class="sidebar-bottom"><div class="user-chip"><div class="avatar" id="avatar">U</div><div class="user-info"><strong id="logged-user">Sessão ativa</strong><small id="logged-role">SIGAF-M</small></div></div>
+  <form th:action="@{/logout}" method="post"><button class="logout" type="submit">↪ Sair do sistema</button></form></div>
+</aside>
+<main class="main">
+<header class="topbar"><button class="mobile-menu" id="mobile-menu">☰</button><div><div class="eyebrow">SISTEMA INTEGRADO DE GESTÃO</div><h1 id="page-title">Painel geral</h1></div><div class="top-actions"><span class="status-dot"></span><span>Ambiente operacional</span><span class="date" id="today"></span></div></header>
+<section class="content">
+<div id="notice" class="notice hidden"></div>
+<div id="page-content"></div>
+</section>
+<footer> SIGAF-M · Sistema Integrado de Gestão de Frota e Manutenção Municipal <span>UFRN · Projeto acadêmico</span></footer>
+</main></div>
+<script th:src="@{/js/app.js}" defer></script>
+</body></html>

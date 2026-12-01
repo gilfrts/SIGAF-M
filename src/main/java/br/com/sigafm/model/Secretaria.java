@@ -24,6 +24,16 @@ public class Secretaria {
         this.centroCusto = centro;
     }
 
+    public void atualizarDados(String nome, String sigla, String centroCusto) {
+        if (nome == null || nome.isBlank() || sigla == null || sigla.isBlank()
+                || centroCusto == null || centroCusto.isBlank()) {
+            throw new IllegalArgumentException("Nome, sigla e centro de custo são obrigatórios.");
+        }
+        this.nome = nome.trim();
+        this.sigla = sigla.trim().toUpperCase();
+        this.centroCusto = centroCusto.trim();
+    }
+
     public Long getId() {
         return id;
     }

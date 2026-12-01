@@ -9,6 +9,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.math.BigDecimal;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/ordens-servico")
@@ -53,6 +55,11 @@ public class OrdemServicoController {
     @PostMapping("/{id}/pecas")
     public OrdemServico adicionarPeca(@PathVariable Long id, @Valid @RequestBody AdicionarPecaRequest request) {
         return service.adicionarPeca(id, request.pecaId(), request.quantidade());
+    }
+
+    @GetMapping("/{id}/custo-total")
+    public Map<String, BigDecimal> custoTotal(@PathVariable Long id) {
+        return Map.of("custoTotal", service.buscar(id).calcularCustoTotal());
     }
 
     @PostMapping("/{id}/concluir")

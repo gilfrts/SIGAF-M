@@ -40,4 +40,9 @@ public class AbastecimentoController {
     public Map<String, BigDecimal> consumoMedio(@PathVariable Long id) {
         return Map.of("kmPorLitro", service.calcularConsumoMedio(id));
     }
+
+    @GetMapping("/{id}/preco-por-litro")
+    public Map<String, BigDecimal> precoPorLitro(@PathVariable Long id) {
+        return Map.of("precoPorLitro", service.buscar(id).calcularPrecoPorLitro());
+    }
 }

@@ -86,8 +86,6 @@ public class SolicitacaoViagemService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Motorista não encontrado: " + motoristaId));
         if (v.isEmManutencao() || ordens.existsByVeiculoIdAndEstadoNotIn(v.getId(), ESTADOS_TERMINAIS_OS))
             throw new VeiculoEmManutencaoException("Veículo possui ordem de serviço aberta ou está em manutenção.");
-        if (!v.isDisponivel()) throw new IllegalStateException("Veículo indisponível.");
-        if (m.isOcupado()) throw new ConflitoAgendamentoException("Motorista já está ocupado em outra viagem.");
         if (!m.isAptoParaDirigir()) throw new CNHVencidaException("A CNH do motorista está vencida ou inválida.");
         if (!v.validarCompatibilidadeCNH(m.getCategoriaCNH()))
             throw new CNHIncompativelException("A categoria da CNH não é compatível com o veículo.");

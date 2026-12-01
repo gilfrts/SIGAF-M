@@ -1,20 +1,22 @@
 package br.com.sigafm.controller.api;
 
-import org.springframework.web.bind.annotation.*;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
+import br.com.sigafm.dto.motorista.MotoristaRequest;
 import br.com.sigafm.model.Motorista;
 import br.com.sigafm.service.MotoristaService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
 
-import java.util.*;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/motoristas")
 public class MotoristaController {
     private final MotoristaService service;
 
-    public MotoristaController(MotoristaService s) {
-        service = s;
+    public MotoristaController(MotoristaService service) {
+        this.service = service;
     }
 
     @GetMapping
@@ -29,13 +31,15 @@ public class MotoristaController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Motorista criar(@RequestBody Motorista e) {
-        return service.salvar(e);
+    @PreAuthorize("hasRole('ADMIN')")
+    public Motorista criar(@Valid @RequestBody MotoristaRequest request) {
+        return service.criar(request);
     }
 
     @PutMapping("/{id}")
-    public Motorista atualizar(@PathVariable Long id, @RequestBody Motorista e) {
-        return service.salvar(e);
+    @PreAuthorize("hasRole('ADMIN')")
+    public Motorista atualizar(@PathVariable Long id, @Valid @RequestBody MotoristaRequest request) {
+        return service.atualizar(id, request);
     }
 
     @DeleteMapping("/{id}")

@@ -21,12 +21,27 @@ public class Ambulancia extends Veiculo {
         this.registroSanitario = registro;
     }
 
+    public void atualizarDados(String placa, String modelo, String marca, Integer ano,
+                               boolean uti, String registro) {
+        if (registro == null || registro.isBlank()) {
+            throw new IllegalArgumentException("Registro sanitário obrigatório.");
+        }
+        atualizarDadosComuns(placa, modelo, marca, ano);
+        this.possuiUTIMovel = uti;
+        this.registroSanitario = registro.trim();
+    }
+
     public BigDecimal calcularCustoManutencaoPreventiva() {
         return possuiUTIMovel ? new BigDecimal("1250.00") : new BigDecimal("950.00");
     }
 
-    public boolean validarCompatibilidadeCNH(String c) {
-        return "D".equalsIgnoreCase(c) || "E".equalsIgnoreCase(c);
+    public boolean validarCompatibilidadeCNH(String categoria) {
+        String c = categoria == null ? "" : categoria.toUpperCase().replaceAll("\\s+", "");
+        return possuiCategoria(c, "D") || possuiCategoria(c, "E");
+    }
+
+    private boolean possuiCategoria(String categoria, String exigida) {
+        return categoria.contains(exigida);
     }
 
     public boolean isPossuiUTIMovel() {

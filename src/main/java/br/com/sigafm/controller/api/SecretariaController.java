@@ -1,20 +1,22 @@
 package br.com.sigafm.controller.api;
 
-import org.springframework.web.bind.annotation.*;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
+import br.com.sigafm.dto.secretaria.SecretariaRequest;
 import br.com.sigafm.model.Secretaria;
 import br.com.sigafm.service.SecretariaService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
 
-import java.util.*;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/secretarias")
 public class SecretariaController {
     private final SecretariaService service;
 
-    public SecretariaController(SecretariaService s) {
-        service = s;
+    public SecretariaController(SecretariaService service) {
+        this.service = service;
     }
 
     @GetMapping
@@ -29,13 +31,15 @@ public class SecretariaController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Secretaria criar(@RequestBody Secretaria e) {
-        return service.salvar(e);
+    @PreAuthorize("hasRole('ADMIN')")
+    public Secretaria criar(@Valid @RequestBody SecretariaRequest request) {
+        return service.criar(request);
     }
 
     @PutMapping("/{id}")
-    public Secretaria atualizar(@PathVariable Long id, @RequestBody Secretaria e) {
-        return service.salvar(e);
+    @PreAuthorize("hasRole('ADMIN')")
+    public Secretaria atualizar(@PathVariable Long id, @Valid @RequestBody SecretariaRequest request) {
+        return service.atualizar(id, request);
     }
 
     @DeleteMapping("/{id}")

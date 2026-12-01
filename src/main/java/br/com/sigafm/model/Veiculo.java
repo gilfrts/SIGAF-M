@@ -1,6 +1,8 @@
 package br.com.sigafm.model;
 
 import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
 import java.math.BigDecimal;
 
@@ -8,6 +10,12 @@ import br.com.sigafm.exception.QuilometragemInvalidaException;
 
 @Entity
 @Table(name = "veiculos")
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "tipo")
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = CarroPasseio.class, name = "CARRO_PASSEIO"),
+        @JsonSubTypes.Type(value = Ambulancia.class, name = "AMBULANCIA"),
+        @JsonSubTypes.Type(value = Caminhao.class, name = "CAMINHAO")
+})
 @Inheritance(strategy = InheritanceType.JOINED)
 @DiscriminatorColumn(name = "tipo_veiculo")
 public abstract class Veiculo {
@@ -45,6 +53,17 @@ public abstract class Veiculo {
     public abstract BigDecimal calcularCustoManutencaoPreventiva();
 
     public abstract boolean validarCompatibilidadeCNH(String categoriaCNH);
+
+    protected void atualizarDadosComuns(String placa, String modelo, String marca, Integer anoFabricacao) {
+        if (placa == null || placa.isBlank() || modelo == null || modelo.isBlank()
+                || marca == null || marca.isBlank() || anoFabricacao == null) {
+            throw new IllegalArgumentException("Placa, modelo, marca e ano de fabricação são obrigatórios.");
+        }
+        this.placa = placa.trim().toUpperCase();
+        this.modelo = modelo.trim();
+        this.marca = marca.trim();
+        this.anoFabricacao = anoFabricacao;
+    }
 
     public void atualizarQuilometragem(BigDecimal nova) {
         if (nova == null || nova.compareTo(quilometragemAtual) < 0)

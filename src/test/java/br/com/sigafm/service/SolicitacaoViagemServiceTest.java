@@ -59,6 +59,10 @@ class SolicitacaoViagemServiceTest {
         when(motoristas.buscarParaAtualizacao(20L)).thenReturn(Optional.of(motorista));
         // O identificador é atribuído pelo banco; aqui o mock de persistência simula uma solicitação existente.
         setId(solicitacao, 1L);
+        // Disponibilidade física é validada no início da viagem. Uma reserva futura
+        // pode ser feita se as consultas não encontrarem conflito de período.
+        veiculo.marcarIndisponivel();
+        motorista.ocupar();
         service.alocar(1L, 10L, 20L);
         assertSame(veiculo, solicitacao.getVeiculo());
         assertSame(motorista, solicitacao.getMotorista());

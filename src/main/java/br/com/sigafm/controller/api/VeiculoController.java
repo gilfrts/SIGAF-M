@@ -1,20 +1,24 @@
 package br.com.sigafm.controller.api;
 
-import org.springframework.web.bind.annotation.*;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
+import br.com.sigafm.dto.veiculo.VeiculoRequest;
 import br.com.sigafm.model.Veiculo;
 import br.com.sigafm.service.VeiculoService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
 
-import java.util.*;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/veiculos")
 public class VeiculoController {
     private final VeiculoService service;
 
-    public VeiculoController(VeiculoService s) {
-        service = s;
+    public VeiculoController(VeiculoService service) {
+        this.service = service;
     }
 
     @GetMapping
@@ -29,13 +33,20 @@ public class VeiculoController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Veiculo criar(@RequestBody Veiculo e) {
-        return service.salvar(e);
+    @PreAuthorize("hasRole('ADMIN')")
+    public Veiculo criar(@Valid @RequestBody VeiculoRequest request) {
+        return service.criar(request);
     }
 
     @PutMapping("/{id}")
-    public Veiculo atualizar(@PathVariable Long id, @RequestBody Veiculo e) {
-        return service.salvar(e);
+    @PreAuthorize("hasRole('ADMIN')")
+    public Veiculo atualizar(@PathVariable Long id, @Valid @RequestBody VeiculoRequest request) {
+        return service.atualizar(id, request);
+    }
+
+    @GetMapping("/{id}/custo-manutencao-preventiva")
+    public Map<String, BigDecimal> custoManutencaoPreventiva(@PathVariable Long id) {
+        return Map.of("custo", service.buscar(id).calcularCustoManutencaoPreventiva());
     }
 
     @DeleteMapping("/{id}")

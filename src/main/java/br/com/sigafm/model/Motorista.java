@@ -39,6 +39,20 @@ public class Motorista {
         this.dataValidadeCNH = validade;
     }
 
+    /** Atualiza apenas os dados cadastrais; pontuação e ocupação são controladas pelo domínio. */
+    public void atualizarDados(String cpf, String nome, String numeroCNH, String categoria, LocalDate validade) {
+        if (cpf == null || cpf.isBlank() || nome == null || nome.isBlank()
+                || numeroCNH == null || numeroCNH.isBlank() || categoria == null || categoria.isBlank()
+                || validade == null) {
+            throw new IllegalArgumentException("Todos os dados cadastrais do motorista são obrigatórios.");
+        }
+        this.cpf = cpf.trim();
+        this.nome = nome.trim();
+        this.numeroCNH = numeroCNH.trim();
+        this.categoriaCNH = categoria.trim().toUpperCase();
+        this.dataValidadeCNH = validade;
+    }
+
     public boolean verificarValidadeCNH() {
         return dataValidadeCNH != null && !dataValidadeCNH.isBefore(LocalDate.now());
     }

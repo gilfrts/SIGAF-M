@@ -21,12 +21,27 @@ public class Caminhao extends Veiculo {
         this.quantidadeEixos = eixos;
     }
 
+    public void atualizarDados(String placa, String modelo, String marca, Integer ano,
+                               BigDecimal carga, Integer eixos) {
+        if (carga == null || carga.signum() <= 0 || eixos == null || eixos <= 0) {
+            throw new IllegalArgumentException("Capacidade de carga e quantidade de eixos devem ser positivos.");
+        }
+        atualizarDadosComuns(placa, modelo, marca, ano);
+        this.capacidadeCargaToneladas = carga;
+        this.quantidadeEixos = eixos;
+    }
+
     public BigDecimal calcularCustoManutencaoPreventiva() {
         return new BigDecimal("850.00").add(capacidadeCargaToneladas.multiply(new BigDecimal("35.00"))).add(BigDecimal.valueOf(quantidadeEixos * 40L));
     }
 
-    public boolean validarCompatibilidadeCNH(String c) {
-        return "C".equalsIgnoreCase(c) || "D".equalsIgnoreCase(c) || "E".equalsIgnoreCase(c);
+    public boolean validarCompatibilidadeCNH(String categoria) {
+        String c = categoria == null ? "" : categoria.toUpperCase().replaceAll("\\s+", "");
+        return possuiCategoria(c, "C") || possuiCategoria(c, "D") || possuiCategoria(c, "E");
+    }
+
+    private boolean possuiCategoria(String categoria, String exigida) {
+        return categoria.contains(exigida);
     }
 
     public BigDecimal getCapacidadeCargaToneladas() {

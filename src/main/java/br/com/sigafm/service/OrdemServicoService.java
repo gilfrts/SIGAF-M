@@ -1,6 +1,7 @@
 package br.com.sigafm.service;
 
 import br.com.sigafm.exception.RecursoNaoEncontradoException;
+import br.com.sigafm.exception.ConflitoAgendamentoException;
 import br.com.sigafm.model.OrdemServico;
 import br.com.sigafm.model.Peca;
 import br.com.sigafm.model.Veiculo;
@@ -44,11 +45,11 @@ public class OrdemServicoService {
 
     public OrdemServico abrir(Long veiculoId, String mecanico, String descricao, BigDecimal mao) {
         Veiculo v = veiculos.buscarParaAtualizacao(veiculoId).orElseThrow(() -> new RecursoNaoEncontradoException("Veículo não encontrado: " + veiculoId));
-        if (!v.isDisponivel()) throw new IllegalStateException("Veículo indisponível para abertura de manutenção.");
-        if (ordens.existsByVeiculoIdAndEstadoNotIn(veiculoId, TERMINAIS))
-            throw new IllegalStateException("Já existe ordem de serviço aberta para este veículo.");
-        if (solicitacoes.existsByVeiculoIdAndStatusIn(veiculoId, List.of(EnumStatusSolicitacao.APROVADA, EnumStatusSolicitacao.EM_ANDAMENTO)))
-            throw new IllegalStateException("Não é possível abrir manutenção enquanto houver viagem aprovada ou em andamento para o veículo.");
+        // Uma OS pode coexistir com outras OS do mesmo veículo. A abertura é bloqueada
+        // somente enquanto há uma viagem efetivamente em andamento.
+        if (solicitacoes.existsByVeiculoIdAndStatusIn(veiculoId, List.of(EnumStatusSolicitacao.EM_ANDAMENTO))) {
+            throw new ConflitoAgendamentoException("Não é possível abrir manutenção enquanto o veículo estiver em uma viagem.");
+        }
         OrdemServico os = new OrdemServico(v, mecanico, descricao, mao);
         v.marcarEmManutencao();
         veiculos.save(v);

@@ -21,12 +21,27 @@ public class CarroPasseio extends Veiculo {
         this.volumePortaMalas = portaMalas;
     }
 
+    public void atualizarDados(String placa, String modelo, String marca, Integer ano,
+                               Integer passageiros, BigDecimal portaMalas) {
+        if (passageiros == null || passageiros <= 0 || portaMalas == null || portaMalas.signum() < 0) {
+            throw new IllegalArgumentException("Capacidade de passageiros e volume do porta-malas inválidos.");
+        }
+        atualizarDadosComuns(placa, modelo, marca, ano);
+        this.capacidadePassageiros = passageiros;
+        this.volumePortaMalas = portaMalas;
+    }
+
     public BigDecimal calcularCustoManutencaoPreventiva() {
         return new BigDecimal("450.00").add(volumePortaMalas.multiply(new BigDecimal("0.20")));
     }
 
-    public boolean validarCompatibilidadeCNH(String c) {
-        return "B".equalsIgnoreCase(c) || "C".equalsIgnoreCase(c) || "D".equalsIgnoreCase(c) || "E".equalsIgnoreCase(c);
+    public boolean validarCompatibilidadeCNH(String categoria) {
+        String c = categoria == null ? "" : categoria.toUpperCase().replaceAll("\\s+", "");
+        return possuiCategoria(c, "B") || possuiCategoria(c, "C") || possuiCategoria(c, "D") || possuiCategoria(c, "E");
+    }
+
+    private boolean possuiCategoria(String categoria, String exigida) {
+        return categoria.contains(exigida);
     }
 
     public Integer getCapacidadePassageiros() {

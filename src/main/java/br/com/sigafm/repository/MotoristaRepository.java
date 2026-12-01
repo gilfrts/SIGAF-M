@@ -11,6 +11,7 @@ import java.util.Optional;
 
 public interface MotoristaRepository extends JpaRepository<Motorista, Long> {
     Optional<Motorista> findByCpf(String cpf);
+    Optional<Motorista> findByNumeroCNH(String numeroCNH);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select m from Motorista m where m.id = :id")
