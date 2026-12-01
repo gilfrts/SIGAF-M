@@ -1,6 +1,6 @@
 # SIGAF-M — Sistema Integrado de Gestão de Frota e Manutenção Municipal
 
-Backend acadêmico em Java 21 e Spring Boot 3.4.5. O frontend Thymeleaf será desenvolvido separadamente; os templates de login e dashboard ainda não estão incluídos.
+Aplicação acadêmica em Java 21 e Spring Boot 3.4.5, com backend REST e interface web integrada em Thymeleaf, CSS e JavaScript.
 
 ## Requisitos
 - Java 21
@@ -10,7 +10,7 @@ Backend acadêmico em Java 21 e Spring Boot 3.4.5. O frontend Thymeleaf será de
 ```bash
 mvn spring-boot:run
 ```
-A aplicação inicia em `http://localhost:8080`. O H2 utiliza armazenamento em arquivo no diretório `./data/sigafm`.
+A aplicação inicia em `http://localhost:8080`. O H2 utiliza armazenamento em arquivo no diretório `./data/sigafm`. O H2 Console fica desabilitado na configuração padrão; o banco continua sendo utilizado normalmente pela aplicação.
 
 ## Usuários de demonstração
 - `admin` / `admin123` — perfil ADMIN
@@ -26,13 +26,14 @@ Os testes cobrem polimorfismo, estados de ordem de serviço, alocação/conflito
 
 ## Operações implementadas nesta etapa
 - Aprovação e rejeição de solicitações exclusivamente por ADMIN.
-- Alocação de veículo e motorista com validações de CNH, manutenção, capacidade disponível no modelo e conflitos de agenda.
+- Alocação de veículo e motorista com validação de CNH, manutenção, capacidade definida no modelo e conflitos de agenda. Reservas futuras são permitidas quando não há sobreposição de períodos; a disponibilidade física é revalidada no início da viagem.
 - Início/finalização de viagem com registro, atualização de hodômetro e liberação de recursos.
-- Abertura, transições, inclusão de peças, conclusão e cancelamento de OS com transações.
+- Abertura, transições, inclusão de peças, conclusão e cancelamento de OS com transações. Podem existir várias OS abertas para o mesmo veículo; uma nova OS não pode ser aberta enquanto houver viagem em andamento.
 - Cadastro/entrada de estoque de peças por ADMIN e baixa sincronizada com inclusão de item e preservação do preço histórico.
-- Registro de abastecimento e cálculo de km/l usando o abastecimento anterior do mesmo veículo.
+- Registro de abastecimento, cálculo de km/l usando o abastecimento anterior do mesmo veículo e consulta do preço por litro.
+- Consulta do custo de manutenção preventiva por subtipo de veículo e do custo total de cada ordem de serviço.
 
-Consulte `documentacao-frontend/02-CONTRATO_FRONTEND.md` para rotas e formatos de requisição e `docs/OPERACOES_IMPLEMENTADAS.md` para regras, decisões e limitações.
+Consulte `docs/OPERACOES_IMPLEMENTADAS.md` para o resumo das operações e decisões de negócio.
 
 ## Situações de risco identificadas
 
@@ -50,7 +51,7 @@ Consulte `documentacao-frontend/02-CONTRATO_FRONTEND.md` para rotas e formatos d
 - O consumo médio usa o abastecimento anterior do mesmo veículo. A fórmula presume que os litros informados correspondam ao consumo entre as duas leituras; o UML não possui indicador de tanque completo.
 - Os custos de manutenção preventiva usam critérios demonstrativos implementados nas subclasses; não representam tabela oficial de custos da Prefeitura.
 - A API ainda retorna algumas entidades JPA em consultas. Para exposição externa, finalizar DTOs de resposta e revisar todos os limites de dados.
-- A política completa de permissões de cada operação de cadastro ainda deve ser acordada; a aprovação/rejeição está definida como ADMIN-only.
+- Cadastros de veículos, motoristas e secretarias, administração de usuários e movimentações de cadastro/entrada do estoque de peças são restritos ao perfil ADMIN. Solicitações, alocação, execução de viagens, ordens de serviço e abastecimentos exigem autenticação; aprovação e rejeição são exclusivas do ADMIN.
 
 ## Organização
 - `model`: entidades, subclasses, enums e interface de domínio.
@@ -58,4 +59,28 @@ Consulte `documentacao-frontend/02-CONTRATO_FRONTEND.md` para rotas e formatos d
 - `service`: casos de uso e transações.
 - `controller`: endpoints REST e tratamento de erros.
 - `config`: autenticação, autorização e dados iniciais.
-- `documentacao-frontend/`: contrato e orientações para a implementação das telas.
+- `docs/`: diagrama UML e documentação técnica de apoio.
+
+## Interface web (frontend)
+
+O projeto inclui uma interface web em Thymeleaf, CSS e JavaScript, integrada aos endpoints REST da aplicação.
+
+### Acesso
+1. Execute a aplicação com `mvn spring-boot:run`.
+2. Acesse `http://localhost:8080`.
+3. Entre com uma das contas demonstrativas criadas pelo `DataInitializer`:
+   - Administrador: `admin` / `admin123`
+   - Operador: `operador` / `operador123`
+
+### Módulos da interface
+- Painel geral com indicadores de veículos, motoristas, solicitações e ordens de serviço.
+- Cadastro, consulta, edição e exclusão administrativa de veículos, motoristas e secretarias.
+- Solicitações de viagem, aprovação, rejeição, alocação, início e finalização.
+- Ordens de serviço, transições de estado e consulta de custo total.
+- Cadastro de peças, entrada de estoque e inclusão de peças em OS.
+- Registro de abastecimentos, consulta de consumo médio e preço por litro.
+- Administração de usuários (restrita ao perfil ADMIN no backend).
+
+As operações são realizadas pela API da própria aplicação. O token CSRF do Spring Security é enviado nas requisições de escrita. O H2 Console não é exposto pela configuração padrão. As permissões e regras de negócio continuam sendo validadas no servidor.
+
+> Observação: esta interface é a camada de apresentação do projeto acadêmico. As ações administrativas dependem do perfil autenticado; uma resposta 403 indica bloqueio de permissão no backend, não falha visual.
